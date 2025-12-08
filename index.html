@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GitHub Commands | Code Journey</title>
+
+  <!-- Fonts & Icons -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ================= 1. Global Variables & Reset ================= */
+    :root {
+      /* Dark Theme (Default) */
+      --bg-color: #0a192f;
+      --card-bg: #112240;
+      --primary-neon: #00ffa3;
+      --text-main: #ccd6f6;
+      --text-header: #e6f1ff;
+      --text-muted: #8892b0;
+      --code-bg: #020c1b;
+      --border-color: #233554;
+      --nav-bg: rgba(10, 25, 47, 0.85);
+      --hero-overlay: linear-gradient(180deg, rgba(10, 25, 47, 0.8) 0%, #0a192f 100%);
+    }
+
+    [data-theme="light"] {
+      /* Light Theme Variables */
+      --bg-color: #f0f4f8;
+      --card-bg: #ffffff;
+      --primary-neon: #00bf7d;
+      /* Darker green for visibility on white */
+      --text-main: #485563;
+      --text-header: #112240;
+      --text-muted: #5f6c7b;
+      --code-bg: #e2e8f0;
+      --border-color: #cbd5e1;
+      --nav-bg: rgba(240, 244, 248, 0.85);
+      --hero-overlay: linear-gradient(180deg, rgba(240, 244, 248, 0.8) 0%, #f0f4f8 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+      transition: 0.3s;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* ================= 2. Navbar ================= */
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      height: 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 5%;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-neon);
+      font-family: 'Fira Code', monospace;
+    }
+
+    .theme-controls {
+      display: flex;
+      gap: 10px;
+      background: var(--code-bg);
+      padding: 5px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .theme-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 15px;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .theme-btn:hover {
+      color: var(--primary-neon);
+    }
+
+    .theme-btn.active {
+      background: var(--primary-neon);
+      color: var(--bg-color);
+    }
+
+    /* ================= 3. Hero Section ================= */
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      position: relative;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300ffa3' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .hero-content {
+      max-width: 800px;
+      z-index: 2;
+    }
+
+    .hero-tag {
+      color: var(--primary-neon);
+      font-family: 'Fira Code', monospace;
+      margin-bottom: 20px;
+      display: block;
+      font-size: 1.1rem;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      color: var(--text-header);
+      margin: 0 0 20px 0;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 40px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      padding: 15px 40px;
+      border: 2px solid var(--primary-neon);
+      color: var(--primary-neon);
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 100%;
+      background: var(--primary-neon);
+      z-index: -1;
+      transition: 0.3s ease-in-out;
+    }
+
+    .cta-btn:hover {
+      color: var(--bg-color);
+    }
+
+    .cta-btn:hover::before {
+      width: 100%;
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 30px;
+      animation: bounce 2s infinite;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+    }
+
+    @keyframes bounce {
+
+      0%,
+      20%,
+      50%,
+      80%,
+      100% {
+        transform: translateY(0);
+      }
+
+      40% {
+        transform: translateY(-10px);
+      }
+
+      60% {
+        transform: translateY(-5px);
+      }
+    }
+
+    /* ================= 4. Cheat Sheet Section ================= */
+    .wrap {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 30px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px -15px rgba(2, 12, 27, 0.7);
+      direction: ltr;
+      /* Code remains LTR */
+    }
+
+    h1.sheet-title {
+      font-size: 24px;
+      margin: 0 0 20px 0;
+      color: var(--primary-neon);
+      font-weight: 700;
+    }
+
+    pre {
+      background: var(--code-bg);
+      padding: 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+    }
+
+    code {
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .wrap .muted-tip {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    /* ================= 5. About Section ================= */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    #about {
+      padding: 80px 0;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      color: var(--primary-neon);
+      font-size: 2rem;
+      margin-bottom: 40px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .section-title::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      right: 0;
+      width: 60px;
+      height: 3px;
+      background: var(--primary-neon);
+    }
+
+    .about-section {
+      display: flex;
+      gap: 50px;
+      align-items: center;
+      background: var(--card-bg);
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .about-image img {
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      object-fit: fill;
+      border: 3px solid var(--primary-neon);
+      box-shadow: 0 0 20px rgba(0, 255, 163, 0.2);
+    }
+
+    .about-info h3 {
+      font-size: 1.8rem;
+      margin: 0 0 10px 0;
+      color: var(--text-header);
+    }
+
+    .job-title {
+      color: var(--primary-neon);
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    .about-info p {
+      color: var(--text-muted);
+      margin-bottom: 15px;
+    }
+
+    /* ================= 6. Footer ================= */
+    .site-footer {
+      background-color: var(--code-bg);
+      padding: 60px 0 20px;
+      margin-top: 60px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.95rem;
+    }
+
+    .footer-content {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.5fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+
+    .footer-column h4 {
+      color: var(--primary-neon);
+      margin-bottom: 20px;
+    }
+
+    .footer-column p {
+      color: var(--text-muted);
+    }
+
+    .contact-list li {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+    }
+
+    .contact-list i {
+      color: var(--primary-neon);
+      width: 20px;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .social-icons a {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--primary-neon);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-neon);
+      transition: 0.3s;
+    }
+
+    .social-icons a:hover {
+      background: var(--primary-neon);
+      color: var(--bg-color);
+      transform: translateY(-3px);
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* ================= Responsive ================= */
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .about-section {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .contact-list li,
+      .social-icons {
+        justify-content: center;
+      }
+
+      .section-title::after {
+        right: 50%;
+        transform: translateX(50%);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      &lt;CodeJourney /&gt;
+    </div>
+
+    <div class="theme-controls">
+      <button class="theme-btn active" id="btn-light" onclick="setTheme('light')" title="Light Mode">
+        <i class="fas fa-sun"></i>
+      </button>
+      <button class="theme-btn" id="btn-system" onclick="setTheme('system')" title="System Mode">
+        <i class="fas fa-desktop"></i>
+      </button>
+      <button class="theme-btn" id="btn-dark" onclick="setTheme('dark')" title="Dark Mode">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section (Full Screen) -->
+  <header class="hero">
+    <div class="hero-content">
+      <span class="hero-tag">Hello World! 👋</span>
+      <h1>دليلك السريع لإحتراف <br> GitHub Commands</h1>
+      <p>
+        مرجع شامل وسريع لطلاب Code Journey. كل الأوامر التي تحتاجها لإدارة مشاريعك البرمجية والتعاون مع الفريق في مكان
+        واحد.
+      </p>
+      <a href="#cheat-sheet" class="cta-btn">ابدأ التعلم الآن</a>
+    </div>
+    <a href="#cheat-sheet" class="scroll-indicator">
+      <i class="fas fa-chevron-down"></i>
+    </a>
+  </header>
+
+  <!-- Cheat Sheet Section -->
+  <div class="wrap" id="cheat-sheet">
+    <h1 class="sheet-title">GitHub Commands Cheat Sheet 🐙</h1>
+    <pre><code># ================================================
+# GitHub Commands Cheat Sheet 🐙
+# ================================================
+
+# --- Setup & Config ---
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --list
+
+# --- Starting a Repo ---
+git init                          # Start new local repo
+git clone &lt;url&gt;                      # Clone repo from GitHub
+
+# --- Basic Workflow ---
+git status                        # Check status
+git add &lt;file&gt;                       # Stage a file
+git add .                         # Stage all changes
+git commit -m "message"           # Commit staged changes
+git log                           # Show commit history
+
+# --- Branching ---
+git branch                        # List branches
+git branch &lt;name&gt;                    # Create new branch
+git checkout &lt;name&gt;                  # Switch to branch
+git checkout -b &lt;name&gt;               # Create + switch branch
+git merge &lt;branch&gt;                   # Merge branch into current
+git branch -d &lt;name&gt;                 # Delete branch
+
+# --- Remote (GitHub) ---
+git remote -v                     # Show remotes
+git remote add origin &lt;url&gt;          # Add remote origin
+git push -u origin main           # Push first time
+git push                          # Push changes
+git pull                          # Pull latest changes
+git fetch                         # Fetch branches/tags
+
+# --- Undo & Fix ---
+git checkout -- &lt;file&gt;               # Discard changes (before staging)
+git reset HEAD &lt;file&gt;                # Unstage a file
+git reset --hard HEAD               # Reset to last commit (erases changes)
+git revert &lt;commit&gt;                  # New commit that undoes a commit
+
+# --- Stash ---
+git stash                         # Save uncommitted changes
+git stash pop                     # Reapply last stash
+git stash list                    # Show stashes
+
+# --- Tags ---
+git tag v1.0                      # Create tag
+git tag                           # List tags
+git push origin v1.0              # Push tag to GitHub
+</code></pre>
+    <p class="muted-tip">Tip: open this file in your browser or print it as a quick reference.</p>
+  </div>
+
+  <!-- About Section -->
+  <div class="container" id="about">
+    <h2 class="section-title">من أنا؟ 👨‍💻</h2>
+    <div class="about-section">
+      <div class="about-image">
+        <img src="myself.svg" alt="Mostafa Abd El-naeam" />
+      </div>
+      <div class="about-info">
+        <h3>Mostafa Abd El-naeam</h3>
+        <span class="job-title">&lt;MEAN Stack Developer | Founder of Code Journey /&gt;</span>
+        <p>
+          مطور ويب متخصص في بناء تطبيقات الـ Front-End باستخدام Angular، مع توسّع تدريجي في الـ Back-End. مؤسس Code
+          Journey، وهي مبادرة تعليمية تهدف لتبسيط البرمجة وبناء عقلية الـ Problem Solving.
+        </p>
+        <p>
+          شغفي هو نقل الخبرة من خلال التدريب العملي وبناء مشاريع حقيقية. أؤمن بأن البرمجة ليست مجرد كود، بل هي رحلة تعلم
+          مستمرة.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Section -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-column about-column">
+          <h4><i class="fas fa-rocket"></i> عن Code Journey</h4>
+          <p> مبادرة تعليمية أسسها مصطفى عبد النعيم لتمكين الشباب من دخول عالم البرمجة بخطوات عملية. </p>
+        </div>
+        <div class="footer-column contact-column">
+          <h4><i class="fas fa-envelope"></i> تواصل معي شخصيًا</h4>
+          <ul class="contact-list">
+            <li> <i class="fab fa-whatsapp"></i><a href="https://wa.me/201114938410" target="_blank">واتساب</a> </li>
+            <li> <i class="fas fa-at"></i><a href="mailto:mnaeam10@gmail.com">mnaeam10@gmail.com</a> </li>
+            <li> <i class="fas fa-globe"></i><a href="https://mostafa-naeam.vercel.app/" target="_blank">الموقع
+                الرسمي</a> </li>
+          </ul>
+        </div>
+        <div class="footer-column follow-column">
+          <h4><i class="fas fa-share-alt"></i> تابعنا</h4>
+          <div class="social-icons"> <a href="https://www.linkedin.com/in/mostafanaeam/" target="_blank"><i
+                class="fab fa-linkedin"></i></a> <a href="https://github.com/Mostafanaeam" target="_blank"><i
+                class="fab fa-github"></i></a> <a href="https://www.linkedin.com/company/code-journey25/"
+              target="_blank"><i class="fab fa-linkedin-in"></i><span>CJ</span></a> <a href="https://wa.me/201555303227"
+              target="_blank"><i class="fab fa-whatsapp"></i></a> </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p> &copy; 2025 Code Journey | تم التطوير بحب ❤️ بواسطة مصطفى عبد النعيم. </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Theme Switching Logic -->
+  <script>
+    function setTheme(theme) {
+      const htmlEl = document.documentElement;
+      const buttons = document.querySelectorAll('.theme-btn');
+
+      // Reset active buttons
+      buttons.forEach(btn => btn.classList.remove('active'));
+
+      if (theme === 'system') {
+        // Check OS preference
+        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        htmlEl.setAttribute('data-theme', systemDark ? 'dark' : 'light');
+        document.getElementById('btn-system').classList.add('active');
+        localStorage.removeItem('cj-theme'); // Clear manual override
+      } else {
+        htmlEl.setAttribute('data-theme', theme);
+        document.getElementById(`btn-${theme}`).classList.add('active');
+        localStorage.setItem('cj-theme', theme);
+      }
+    }
+
+    // Initialize Theme on Load
+    (function initTheme() {
+      const savedTheme = localStorage.getItem('cj-theme');
+      if (savedTheme) {
+        setTheme(savedTheme);
+      } else {
+        setTheme('system');
+      }
+    })();
+  </script>
+
+</body>
+
+</html>
